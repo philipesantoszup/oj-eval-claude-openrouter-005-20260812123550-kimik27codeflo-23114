@@ -107,9 +107,11 @@ bool QoiEncode(uint32_t width, uint32_t height, uint8_t channels, uint8_t colors
                 history[index_pos][3] = a;
 
                 if (a == prev_a) {
-                    const int vr = static_cast<int>(r) - static_cast<int>(prev_r);
-                    const int vg = static_cast<int>(g) - static_cast<int>(prev_g);
-                    const int vb = static_cast<int>(b) - static_cast<int>(prev_b);
+                    // Differences are computed modulo 256 and interpreted as signed 8-bit
+                    // values, matching the canonical QOI reference implementation.
+                    const int vr = static_cast<int>(static_cast<int8_t>(r - prev_r));
+                    const int vg = static_cast<int>(static_cast<int8_t>(g - prev_g));
+                    const int vb = static_cast<int>(static_cast<int8_t>(b - prev_b));
 
                     if (vr >= -2 && vr <= 1 && vg >= -2 && vg <= 1 && vb >= -2 && vb <= 1) {
                         QoiWriteU8(QOI_OP_DIFF_TAG |
